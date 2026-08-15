@@ -1,0 +1,3 @@
+import { readFile } from 'node:fs/promises';
+const path=process.argv[2];if(!path)throw new Error('usage: node scripts/validate-wav.mjs <file.wav>');const b=await readFile(path),ascii=(a,z)=>b.subarray(a,z).toString('ascii');
+const checks={riff:ascii(0,4)==='RIFF',wave:ascii(8,12)==='WAVE',fmt:ascii(12,16)==='fmt ',pcm:b.readUInt16LE(20)===1,stereo:b.readUInt16LE(22)===2,rate:b.readUInt32LE(24)===48000,bits:b.readUInt16LE(34)===16,data:ascii(36,40)==='data',nonempty:b.readUInt32LE(40)>96000,complete:b.readUInt32LE(40)+44===b.length};const bad=Object.entries(checks).filter(([,v])=>!v).map(([k])=>k);if(bad.length)throw new Error(`invalid WAV: ${bad.join(', ')}`);console.log(`valid PCM WAV: ${b.length} bytes, stereo, 48000 Hz, 16-bit`);
